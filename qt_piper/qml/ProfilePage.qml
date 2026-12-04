@@ -221,11 +221,19 @@ ScrollView {
             text: qsTr("Edit Slot %1").arg(page.slotNumber)
         }
         Kirigami.FormLayout {
+            id: profileForm
             objectName: "profileSettingsForm"
             Layout.fillWidth: true
             wideMode: width >= Kirigami.Units.gridUnit * 28
+            // FormLayout centers its implicit grid. Reserve room for labels
+            // and constrain each row so long inline help wraps, not overflows.
+            readonly property real rowWidth: Math.max(1, Math.min(
+                Kirigami.Units.gridUnit * 24, width - (wideMode ? Kirigami.Units.gridUnit * 12 : 0)))
             ColumnLayout {
                 Kirigami.FormData.label: qsTr("Slot name:")
+                Kirigami.FormData.labelAlignment: Qt.AlignTop
+                Layout.preferredWidth: profileForm.rowWidth
+                Layout.maximumWidth: profileForm.rowWidth
                 spacing: Kirigami.Units.smallSpacing
                 TextField {
                     id: slotName
@@ -257,6 +265,9 @@ ScrollView {
             }
             ColumnLayout {
                 Kirigami.FormData.label: qsTr("Slot availability:")
+                Kirigami.FormData.labelAlignment: Qt.AlignTop
+                Layout.preferredWidth: profileForm.rowWidth
+                Layout.maximumWidth: profileForm.rowWidth
                 spacing: Kirigami.Units.smallSpacing
                 CheckBox {
                     objectName: "profileEnabled"
@@ -283,6 +294,9 @@ ScrollView {
             }
             ColumnLayout {
                 Kirigami.FormData.label: qsTr("Activation:")
+                Kirigami.FormData.labelAlignment: Qt.AlignTop
+                Layout.preferredWidth: profileForm.rowWidth
+                Layout.maximumWidth: profileForm.rowWidth
                 spacing: Kirigami.Units.smallSpacing
                 Button {
                     objectName: "activateProfile"
@@ -301,12 +315,16 @@ ScrollView {
                     Layout.fillWidth: true
                 }
             }
-            Item {
+            Kirigami.Heading {
                 Kirigami.FormData.isSection: true
-                Kirigami.FormData.label: qsTr("Profile Files")
+                level: 3
+                text: qsTr("Profile Files")
             }
             ColumnLayout {
                 Kirigami.FormData.label: qsTr("Exported profile name:")
+                Kirigami.FormData.labelAlignment: Qt.AlignTop
+                Layout.preferredWidth: profileForm.rowWidth
+                Layout.maximumWidth: profileForm.rowWidth
                 spacing: Kirigami.Units.smallSpacing
                 TextField {
                     id: fileName
@@ -326,6 +344,9 @@ ScrollView {
             }
             ColumnLayout {
                 Kirigami.FormData.label: qsTr("File actions:")
+                Kirigami.FormData.labelAlignment: Qt.AlignTop
+                Layout.preferredWidth: profileForm.rowWidth
+                Layout.maximumWidth: profileForm.rowWidth
                 spacing: Kirigami.Units.smallSpacing
                 Flow {
                     id: fileButtons
@@ -358,6 +379,7 @@ ScrollView {
                 Label {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
+                    objectName: "profileFileActionsNote"
                     text: qsTr("Export includes pending edits. Imported settings reach the mouse only after Apply.")
                 }
             }

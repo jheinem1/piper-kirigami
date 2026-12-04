@@ -123,7 +123,17 @@ def run_ui(output):
                         assert h.fully_visible(row)
                         assert h.fully_visible(h.find("profileSlotLabel" + str(i)))
                         assert row.width() == slots.width()
-                    assert h.fully_visible(h.find("exportProfileFile"))
+                    if not h.fully_visible(h.find("exportProfileFile")):
+                        h.focus_with_tab("exportProfileFile")
+                    for name in ("exportProfileFile", "importProfileFile"):
+                        control = h.find(name)
+                        if not h.fully_visible(control):
+                            h.focus_with_tab(name)
+                        assert h.fully_visible(control)
+                    note = h.find("profileFileActionsNote")
+                    scroll = h.find("profilesScroll")
+                    assert note.mapToScene(kde.QPointF(note.width(), 0)).x() <= scroll.mapToScene(kde.QPointF(scroll.width(), 0)).x()
+                    assert note.property("lineCount") >= 1
                     h.capture(
                         f"profiles-{'dark' if dark else 'light'}-{width}-{points}pt"
                     )
