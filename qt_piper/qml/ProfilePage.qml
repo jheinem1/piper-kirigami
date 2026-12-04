@@ -318,7 +318,6 @@ ScrollView {
                 Flow {
                     id: fileButtons
                     Layout.fillWidth: true
-                    implicitHeight: childrenRect.height
                     spacing: Kirigami.Units.smallSpacing
                     Button {
                         objectName: "exportProfileFile"
