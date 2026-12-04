@@ -176,6 +176,17 @@ ScrollView {
                     Accessible.name: text
                     Accessible.description: statusText
                     Accessible.selected: highlighted
+                    // The list has keyboard focus, not the individual delegate.
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        radius: 3
+                        color: "transparent"
+                        border.width: 1
+                        border.color: Kirigami.Theme.highlightedTextColor
+                        visible: slotList.activeFocus && slotDelegate.highlighted
+                        Accessible.ignored: true
+                    }
                     onClicked: {
                         slotList.forceActiveFocus(Qt.MouseFocusReason);
                         slotList.choose(index);
@@ -212,6 +223,7 @@ ScrollView {
         Kirigami.FormLayout {
             objectName: "profileSettingsForm"
             Layout.fillWidth: true
+            wideMode: width >= Kirigami.Units.gridUnit * 28
             ColumnLayout {
                 Kirigami.FormData.label: qsTr("Slot name:")
                 spacing: Kirigami.Units.smallSpacing
@@ -309,7 +321,7 @@ ScrollView {
                 Label {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
-                    text: qsTr("Stored inside the exported JSON. The save dialog lets you choose the filename.")
+                    text: qsTr("Stored inside the JSON, not just in the filename.")
                 }
             }
             ColumnLayout {
@@ -346,7 +358,7 @@ ScrollView {
                 Label {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
-                    text: qsTr("Export includes pending edits. Import stages settings for this slot; Apply writes them to the mouse.")
+                    text: qsTr("Export includes pending edits. Imported settings reach the mouse only after Apply.")
                 }
             }
         }

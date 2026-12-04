@@ -47,7 +47,7 @@ def test_handbook_is_standalone_and_has_valid_contents():
     for phrase in (
         "The layer selector is view-only.",
         "Named JSON profile files:",
-        "Load as pending changes",
+        "Stage Import",
         "It does not rename, enable or activate the hardware slot.",
         "only the current assignment draft",
         "child settings page inside the main window",
