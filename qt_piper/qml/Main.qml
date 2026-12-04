@@ -596,7 +596,7 @@ ApplicationWindow {
                         readonly property bool showProfileSelector: root.page !== 4
                         readonly property real profileControlsWidth: showProfileSelector
                             ? profileSelector.Layout.preferredWidth + profileLabel.implicitWidth + 2*spacing : 0
-                        readonly property real fullControlsWidth: Math.min(deviceSelector.implicitWidth+Kirigami.Units.smallSpacing, Kirigami.Units.gridUnit*22)
+                        readonly property real fullControlsWidth: deviceSelector.naturalWidth
                             + profileControlsWidth + deviceLabel.implicitWidth
                             + (assignmentBackControl.visible ? assignmentBackControl.implicitWidth : 0)
                             + spacing*(assignmentBackControl.visible ? 4 : 3)
@@ -631,7 +631,10 @@ ApplicationWindow {
                             - (assignmentBackControl.visible ? assignmentBackControl.implicitWidth : 0)
                             - sectionHeaderControls.spacing*((assignmentBackControl.visible ? 4 : 3)-(deviceLabel.visible ? 0 : 1))
                             - Math.min(sectionTitle.implicitWidth, Kirigami.Units.gridUnit*3))
-                        Layout.preferredWidth: Math.min(implicitWidth+Kirigami.Units.smallSpacing, Kirigami.Units.gridUnit*22, widthBudget)
+                        readonly property real naturalWidth: Math.min(
+                            implicitWidth + (sectionHeaderControls.showProfileSelector ? Kirigami.Units.smallSpacing : Kirigami.Units.gridUnit * 3),
+                            Kirigami.Units.gridUnit * 22)
+                        Layout.preferredWidth: Math.min(naturalWidth, widthBudget)
                         Layout.minimumWidth: Layout.preferredWidth
                         Layout.maximumWidth: Layout.preferredWidth
                         onActivated: { let target=currentIndex; root.requestNavigation(function() { backend.selectDevice(target); root.clearSelection(); root.shifted=false; }); }

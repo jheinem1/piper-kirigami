@@ -28,6 +28,20 @@ ScrollView {
     contentWidth: availableWidth
     ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
 
+    function luminance(color) {
+        function linear(value) {
+            return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+        }
+        return 0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b);
+    }
+    function selectionForeground(background, foreground) {
+        const bg = luminance(background), fg = luminance(foreground);
+        // Use the user's theme where readable, including custom accent colors.
+        if ((Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05) >= 4.5)
+            return foreground;
+        return (bg + 0.05) / 0.05 >= 1.05 / (bg + 0.05)
+            ? Qt.rgba(0, 0, 0, 1) : Qt.rgba(1, 1, 1, 1);
+    }
     function refreshSlot() {
         if(shownProfilePath===(profile.path || "")) return;
         shownProfilePath=profile.path || "";
@@ -172,6 +186,8 @@ ScrollView {
                         ? qsTr("Active")
                         : modelData.active ? qsTr("Active after Apply")
                         : modelData.enabled ? "" : qsTr("Disabled")
+                    readonly property color selectionInk: page.selectionForeground(
+                        Kirigami.Theme.highlightColor, Kirigami.Theme.highlightedTextColor)
                     Accessible.role: Accessible.ListItem
                     Accessible.name: text
                     Accessible.description: statusText
@@ -183,7 +199,7 @@ ScrollView {
                         radius: 3
                         color: "transparent"
                         border.width: 1
-                        border.color: Kirigami.Theme.highlightedTextColor
+                        border.color: slotDelegate.selectionInk
                         visible: slotList.activeFocus && slotDelegate.highlighted
                         Accessible.ignored: true
                     }
@@ -201,7 +217,7 @@ ScrollView {
                             text: slotDelegate.text
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
-                            color: slotDelegate.highlighted || slotDelegate.down ? Kirigami.Theme.highlightedTextColor : (slotDelegate.enabled ? Kirigami.Theme.textColor : Kirigami.Theme.disabledTextColor)
+                            color: slotDelegate.highlighted || slotDelegate.down ? slotDelegate.selectionInk : (slotDelegate.enabled ? Kirigami.Theme.textColor : Kirigami.Theme.disabledTextColor)
                             Accessible.ignored: true
                         }
                         Label {
@@ -209,7 +225,7 @@ ScrollView {
                             text: slotDelegate.statusText
                             textFormat: Text.PlainText
                             visible: text !== ""
-                            color: slotDelegate.highlighted || slotDelegate.down ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+                            color: slotDelegate.highlighted || slotDelegate.down ? slotDelegate.selectionInk : Kirigami.Theme.textColor
                             Accessible.ignored: true
                         }
                     }

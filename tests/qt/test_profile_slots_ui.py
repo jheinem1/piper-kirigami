@@ -50,6 +50,15 @@ def run_ui(output):
         assert slots.property("count") == 3
         assert QAccessible.queryAccessibleInterface(slots).role() == QAccessible.List
 
+        # The selected-row text must stay readable with light custom accents.
+        expr = kde.original_ui.QQmlExpression(
+            h.engine.rootContext(), h.find("profilesScroll"),
+            'selectionForeground(Qt.rgba(61/255,174/255,233/255,1), Qt.rgba(1,1,1,1))'
+        )
+        selected_ink, _ = expr.evaluate()
+        assert not expr.hasError()
+        assert selected_ink.name() == "#000000"
+
         def selected(index):
             assert h.backend.selectedProfileIndex == index
             assert not h.find("profileSelect").isVisible()
