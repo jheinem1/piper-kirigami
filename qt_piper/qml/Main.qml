@@ -593,10 +593,13 @@ ApplicationWindow {
                         // name is more useful than its redundant "Device:" label.
                         // This estimate does not depend on label visibility, so
                         // resizing cannot create a layout binding loop.
+                        readonly property bool showProfileSelector: root.page !== 4
+                        readonly property real profileControlsWidth: showProfileSelector
+                            ? profileSelector.Layout.preferredWidth + profileLabel.implicitWidth + 2*spacing : 0
                         readonly property real fullControlsWidth: Math.min(deviceSelector.implicitWidth+Kirigami.Units.smallSpacing, Kirigami.Units.gridUnit*22)
-                            + profileSelector.Layout.preferredWidth + deviceLabel.implicitWidth + profileLabel.implicitWidth
+                            + profileControlsWidth + deviceLabel.implicitWidth
                             + (assignmentBackControl.visible ? assignmentBackControl.implicitWidth : 0)
-                            + spacing*(assignmentBackControl.visible ? 6 : 5)
+                            + spacing*(assignmentBackControl.visible ? 4 : 3)
                             + Math.min(sectionTitle.implicitWidth, Kirigami.Units.gridUnit*3)
                     ToolButton {
                         id: assignmentBackControl
@@ -624,17 +627,17 @@ ApplicationWindow {
                         // of squeezing G600 into a fixed 210px box. Exceptionally
                         // long names yield to the profile controls and page title.
                         readonly property real widthBudget: Math.max(0, sectionHeaderControls.width
-                            - profileSelector.Layout.preferredWidth - (deviceLabel.visible ? deviceLabel.implicitWidth : 0) - profileLabel.implicitWidth
+                            - sectionHeaderControls.profileControlsWidth - (deviceLabel.visible ? deviceLabel.implicitWidth : 0)
                             - (assignmentBackControl.visible ? assignmentBackControl.implicitWidth : 0)
-                            - sectionHeaderControls.spacing*((assignmentBackControl.visible ? 6 : 5)-(deviceLabel.visible ? 0 : 1))
+                            - sectionHeaderControls.spacing*((assignmentBackControl.visible ? 4 : 3)-(deviceLabel.visible ? 0 : 1))
                             - Math.min(sectionTitle.implicitWidth, Kirigami.Units.gridUnit*3))
                         Layout.preferredWidth: Math.min(implicitWidth+Kirigami.Units.smallSpacing, Kirigami.Units.gridUnit*22, widthBudget)
                         Layout.minimumWidth: Layout.preferredWidth
                         Layout.maximumWidth: Layout.preferredWidth
                         onActivated: { let target=currentIndex; root.requestNavigation(function() { backend.selectDevice(target); root.clearSelection(); root.shifted=false; }); }
                     }
-                    Label { id: profileLabel; objectName: "profileLabel"; text: "Profile:" }
-                    NativeComboBox { id: profileSelector; objectName: "profileSelect"; flat: true; Accessible.name: "Profile"; model: backend.profiles; textRole: "name"; currentIndex: backend.selectedProfileIndex; Layout.preferredWidth: modulePane.width<800 ? 110 : 140; onActivated: { let target=currentIndex; root.requestNavigation(function() { backend.selectProfile(target); root.clearSelection(); }); } }
+                    Label { id: profileLabel; objectName: "profileLabel"; visible: sectionHeaderControls.showProfileSelector; text: "Profile:" }
+                    NativeComboBox { id: profileSelector; objectName: "profileSelect"; visible: sectionHeaderControls.showProfileSelector; flat: true; Accessible.name: "Profile to edit"; model: backend.profiles; textRole: "name"; currentIndex: backend.selectedProfileIndex; Layout.preferredWidth: modulePane.width<800 ? 110 : 140; onActivated: { let target=currentIndex; root.requestNavigation(function() { backend.selectProfile(target); root.clearSelection(); }); } }
                     }
                 }
             ColumnLayout {

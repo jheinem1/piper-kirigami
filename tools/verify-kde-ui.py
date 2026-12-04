@@ -558,7 +558,8 @@ class KDEHarness(original_ui.UIHarness):
         for name in ["appMenuButton", "settingsSearch"]:
             contained(self.find(name), panes["navigationHeader"])
         for name in ["sectionTitle", "deviceSelect", "profileSelect"]:
-            contained(self.find(name), panes["sectionHeader"])
+            if name != "profileSelect" or self.window.property("page") != 4:
+                contained(self.find(name), panes["sectionHeader"])
         previous_bottom = left_header[3]
         section_heights = {}
         for name in [
@@ -1590,7 +1591,7 @@ def scenario_minimum_size(h):
     h.click_target("leds", 0)
     h.click("ledCancel")
     h.click("profileTab")
-    assert h.fully_visible(h.find("profileName"))
+    assert h.fully_visible(h.find("profileNameReadOnly"))
     return {
         "minimum_size": [h.window.width(), h.window.height()],
         "reachable_edit_controls": 40,

@@ -52,7 +52,7 @@ def run_ui(output):
 
         def selected(index):
             assert h.backend.selectedProfileIndex == index
-            assert h.find("profileSelect").property("currentIndex") == index
+            assert not h.find("profileSelect").isVisible()
             assert slots.property("currentIndex") == index
             for i in range(3):
                 row = h.find("profileSlot" + str(i))
@@ -82,7 +82,7 @@ def run_ui(output):
         ):
             h.key(key)
             selected(index)
-        h.combo("profileSelect", 0)
+        h.key(Qt.Key_Home)
         selected(0)
         h.focus_with_tab("profileSlotList")
         h.key(Qt.Key_Down)
@@ -127,6 +127,20 @@ def run_ui(output):
                     h.capture(
                         f"profiles-{'dark' if dark else 'light'}-{width}-{points}pt"
                     )
+
+        # Selection, draft activation, and actual hardware state are distinct.
+        assert h.backend.activeHardwareProfilePath == h.backend.profiles[0]["path"]
+        h.click("activateProfile")
+        assert h.backend.dirty
+        assert h.find("profileSlotStatus0").property("text") == "Active"
+        assert h.find("profileSlotStatus2").property("text") == "Active after Apply"
+        assert "Apply" in h.find("profileActivationNote").property("text")
+        assert not h.backend._transport.calls
+        h.capture("profiles-activation-pending")
+        h.click("resetButton")
+        assert h.find("profileSlotStatus0").property("text") == "Active"
+        assert not h.find("profileSlotStatus2").isVisible()
+        assert not h.backend.dirty
 
         # Device capability flags do not disable selecting a disabled slot.
         h.select_device("Capability")

@@ -1281,6 +1281,21 @@ class Backend(QObject):
     def profiles(self):
         return deepcopy(self._device().get("profiles", []))
 
+    @Property(str, notify=changed)
+    def activeHardwareProfilePath(self):
+        """Active slot from the last device read, not the editable draft."""
+        device_path = self._device().get("path")
+        return next(
+            (
+                profile["path"]
+                for device in self._latest
+                if device["path"] == device_path
+                for profile in device["profiles"]
+                if profile["active"]
+            ),
+            "",
+        )
+
     @Property("QVariantMap", notify=changed)
     def selectedProfile(self):
         return deepcopy(self._profile())

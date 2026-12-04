@@ -140,8 +140,12 @@ ApplicationWindow {
         click(find("profileSlot1"))
         assert backend.selectedProfileIndex == 1
         assert not backend.dirty and not backend._transport.calls
-        assert not find("profileName").property("enabled")
-        assert find("profileNameInfo").property("visible")
+        assert not find("profileName").property("visible")
+        assert find("profileNameReadOnly").property("visible")
+        assert find("profileEnabledReadOnly").property("visible")
+        assert not find("profileEnabled").property("visible")
+        assert find("exportProfileFile").property("text") == "Export Slot 2…"
+        assert find("importProfileFile").property("text") == "Import into Slot 2…"
         assert (
             find("profileFileName").width()
             <= 18 * expression(page, "Kirigami.Units.gridUnit") + 1
