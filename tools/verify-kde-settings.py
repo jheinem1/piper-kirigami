@@ -179,8 +179,17 @@ def profiles(h):
     assert not h.backend.dirty and not h.backend.error
     assert h.backend.selectedProfile["name"] == "work"
     h.select_device("G600")
-    assert not h.find("profileName").isEnabled()
-    assert not h.find("profileEnabled").isEnabled()
+    # Unsupported controls are replaced by read-only labels and contextual help.
+    assert not h.find("profileName").isVisible()
+    assert not h.find("profileEnabled").isVisible()
+    name = h.find("profileNameReadOnly")
+    availability = h.find("profileEnabledReadOnly")
+    assert name.isVisible() and name.property("text") == h.backend.selectedProfile["name"]
+    assert availability.isVisible() and availability.property("text") == "Enabled"
+    for control in ("profileNameHelp", "profileEnabledHelp"):
+        help_button = h.find(control)
+        assert help_button.isVisible() and help_button.isEnabled()
+    assert h.find("profileSelect").isVisible()
 
 
 def lighting(h):
