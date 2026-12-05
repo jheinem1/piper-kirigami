@@ -593,13 +593,10 @@ ApplicationWindow {
                         // name is more useful than its redundant "Device:" label.
                         // This estimate does not depend on label visibility, so
                         // resizing cannot create a layout binding loop.
-                        readonly property bool showProfileSelector: root.page !== 4
-                        readonly property real profileControlsWidth: showProfileSelector
-                            ? profileSelector.Layout.preferredWidth + profileLabel.implicitWidth + 2*spacing : 0
-                        readonly property real fullControlsWidth: deviceSelector.naturalWidth
-                            + profileControlsWidth + deviceLabel.implicitWidth
+                        readonly property real fullControlsWidth: Math.min(deviceSelector.implicitWidth+Kirigami.Units.smallSpacing, Kirigami.Units.gridUnit*22)
+                            + profileSelector.Layout.preferredWidth + deviceLabel.implicitWidth + profileLabel.implicitWidth
                             + (assignmentBackControl.visible ? assignmentBackControl.implicitWidth : 0)
-                            + spacing*(assignmentBackControl.visible ? 4 : 3)
+                            + spacing*(assignmentBackControl.visible ? 6 : 5)
                             + Math.min(sectionTitle.implicitWidth, Kirigami.Units.gridUnit*3)
                     ToolButton {
                         id: assignmentBackControl
@@ -627,20 +624,30 @@ ApplicationWindow {
                         // of squeezing G600 into a fixed 210px box. Exceptionally
                         // long names yield to the profile controls and page title.
                         readonly property real widthBudget: Math.max(0, sectionHeaderControls.width
-                            - sectionHeaderControls.profileControlsWidth - (deviceLabel.visible ? deviceLabel.implicitWidth : 0)
+                            - profileSelector.Layout.preferredWidth - (deviceLabel.visible ? deviceLabel.implicitWidth : 0) - profileLabel.implicitWidth
                             - (assignmentBackControl.visible ? assignmentBackControl.implicitWidth : 0)
-                            - sectionHeaderControls.spacing*((assignmentBackControl.visible ? 4 : 3)-(deviceLabel.visible ? 0 : 1))
+                            - sectionHeaderControls.spacing*((assignmentBackControl.visible ? 6 : 5)-(deviceLabel.visible ? 0 : 1))
                             - Math.min(sectionTitle.implicitWidth, Kirigami.Units.gridUnit*3))
-                        readonly property real naturalWidth: Math.min(
-                            implicitWidth + (sectionHeaderControls.showProfileSelector ? Kirigami.Units.smallSpacing : Kirigami.Units.gridUnit * 3),
-                            Kirigami.Units.gridUnit * 22)
-                        Layout.preferredWidth: Math.min(naturalWidth, widthBudget)
+                        Layout.preferredWidth: Math.min(implicitWidth+Kirigami.Units.smallSpacing, Kirigami.Units.gridUnit*22, widthBudget)
                         Layout.minimumWidth: Layout.preferredWidth
                         Layout.maximumWidth: Layout.preferredWidth
                         onActivated: { let target=currentIndex; root.requestNavigation(function() { backend.selectDevice(target); root.clearSelection(); root.shifted=false; }); }
                     }
-                    Label { id: profileLabel; objectName: "profileLabel"; visible: sectionHeaderControls.showProfileSelector; text: "Profile:" }
-                    NativeComboBox { id: profileSelector; objectName: "profileSelect"; visible: sectionHeaderControls.showProfileSelector; flat: true; Accessible.name: "Profile to edit"; model: backend.profiles; textRole: "name"; currentIndex: backend.selectedProfileIndex; Layout.preferredWidth: modulePane.width<800 ? 110 : 140; onActivated: { let target=currentIndex; root.requestNavigation(function() { backend.selectProfile(target); root.clearSelection(); }); } }
+                    Label { id: profileLabel; objectName: "profileLabel"; text: "Profile:" }
+                    NativeComboBox { id: profileSelector; objectName: "profileSelect"; flat: true; Accessible.name: "Profile"; model: backend.profiles; textRole: "name"; currentIndex: backend.selectedProfileIndex
+                        // The desktop style measures its text once, so renamed
+                        // slots or a larger font were cut off mid-glyph. Fit the
+                        // longest slot name (stable while switching) plus the
+                        // frame and arrow.
+                        // The style paints with the theme font; the control's own font can lag behind.
+                        FontMetrics { id: profileNameMetrics; font: Kirigami.Theme.defaultFont }
+                        readonly property real widestName: {
+                            let widest = profileNameMetrics.height * 0;
+                            for (const profile of backend.profiles)
+                                widest = Math.max(widest, profileNameMetrics.advanceWidth(profile.name || ""));
+                            return Math.ceil(widest);
+                        }
+                        Layout.preferredWidth: Math.max(modulePane.width<800 ? 110 : 140, Math.min(widestName + Kirigami.Units.gridUnit*2, Kirigami.Units.gridUnit*12)); onActivated: { let target=currentIndex; root.requestNavigation(function() { backend.selectProfile(target); root.clearSelection(); }); } }
                     }
                 }
             ColumnLayout {

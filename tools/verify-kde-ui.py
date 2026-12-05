@@ -558,8 +558,7 @@ class KDEHarness(original_ui.UIHarness):
         for name in ["appMenuButton", "settingsSearch"]:
             contained(self.find(name), panes["navigationHeader"])
         for name in ["sectionTitle", "deviceSelect", "profileSelect"]:
-            if name != "profileSelect" or self.window.property("page") != 4:
-                contained(self.find(name), panes["sectionHeader"])
+            contained(self.find(name), panes["sectionHeader"])
         previous_bottom = left_header[3]
         section_heights = {}
         for name in [
